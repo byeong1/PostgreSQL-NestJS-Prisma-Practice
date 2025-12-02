@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// PostgreSQL 전용 타입 실습
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid          // UUID 타입
+  email     String   @unique
+  name      String
+  role      Role     @default(USER)                         // ENUM 타입
+  tags      String[] @default([])                           // 배열 타입
+  profile   Json?    @db.JsonB                              // JSONB 타입
+  createdAt DateTime @default(now()) @db.Timestamptz        // TIMESTAMP WITH TIME ZONE
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  posts Post[]
+}
+
+model Post {
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String
+  content   String?  @db.Text
+  metadata  Json?    @db.JsonB
+  published Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+
+  authorId String @db.Uuid
+  author   User   @relation(fields: [authorId], references: [id])
+}
+
+enum Role {
+  USER
+  ADMIN
+  MODERATOR
+}
